@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build clang-format
+
+      - name: Check formatting
+        run: |
+          set -e
+          files="$(git ls-files '*.c' '*.cc' '*.cxx' '*.cpp' '*.h' '*.hpp')"
+          if [ -n "$files" ]; then
+            for f in $files; do
+              clang-format -n --Werror "$f"
+            done
+          fi
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure

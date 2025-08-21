@@ -1,0 +1,9 @@
+build/
+.vscode/
+.DS_Store
+*.user
+*.obj
+*.pdb
+*.ilk
+*.exe
+*.log
